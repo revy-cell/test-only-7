@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Letter Page</title>
+
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 300vh; /* Tall enough for extensive vertical scrolling */
+        background-color: #f7b;
+        overflow: auto; /* Allow scrolling up and down */
+        position: relative;
+      }
+
+      /* Collage Background Container - Now Flex Column, Centered, Stacked 1 by 1 */
+      .collage-background {
+        position: relative; /* Changed from fixed to allow scrolling */
+        top: 0;
+        left: 0;
+        width: 100%;
+        flex-grow: 1; /* Allows it to fill available space */
+        display: flex;
+        flex-direction: column;
+        align-items: center; /* Centers images horizontally */
+        justify-content: flex-start; /* Starts stacking from top */
+        gap: 20px; /* Space between stacked images */
+        z-index: 0;
+        padding: 10px;
+        box-sizing: border-box;
+        /* New Animation: Slow upward scroll for images only */
+        animation: slowScroll 40s linear infinite;
+      }
+
+      /* New Keyframes for Slow Upward Scroll */
+      @keyframes slowScroll {
+        0% {
+          transform: translateY(0);
+        }
+        100% {
+          transform: translateY(-200vh);
+        }
+      }
+
+      .collage-background img {
+        width: 100%;
+        max-width: 400px; /* Limits width for centering; adjust as needed */
+        height: auto; /* Maintains aspect ratio */
+        object-fit: cover; /* Fills the area while preserving aspect */
+        border: 4px solid #444141;
+        filter: grayscale(100%);
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Class to make specific image faces visible (remove grayscale) */
+      .visible-face {
+        filter: grayscale(0%);
+      }
+
+      /* Blank Paper Styles - Updated for Letter (Non-Editable) */
+      #blank-paper {
+        position: fixed; /* Changed from absolute to fixed for viewport centering */
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 10; /* Higher than background */
+        width: 80%;
+        max-width: 600px;
+        height: 400px;
+        background-color: #fff;
+        border: 2px solid #ccc;
+        border-radius: 6px;
+        padding: 30px; /* Increased padding for letter feel */
+        box-shadow: 0px 3px 40px #000;
+        overflow: auto;
+        text-align: left;
+        font-family: Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.4; /* Better readability for letter */
+        white-space: pre-wrap; /* Preserves line breaks and wrapping */
+      }
+
+      /* Typewriter Animation Styles */
+      #typewriter-text {
+        border-right: 2px solid #000; /* Blinking cursor */
+        white-space: pre-wrap;
+        animation: blink-caret 1s step-end infinite; /* Blinking effect */
+        overflow: hidden; /* Ensures text doesn't overflow during typing */
+      }
+
+      /* Blinking Cursor Keyframes */
+      @keyframes blink-caret {
+        from,
+        to {
+          border-color: transparent;
+        }
+        50% {
+          border-color: #000;
+        }
+      }
+
+      /* Stop blinking when typing is complete */
+      .typing-complete #typewriter-text {
+        border-right: none;
+        animation: none;
+      }
+
+      /* Hearts Styles - Unchanged */
+      .hearts {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 0.5;
+        pointer-events: none;
+      }
+
+      .heart {
+        position: absolute;
+        bottom: 0;
+        width: 50px;
+        height: 50px;
+        background: transparent;
+        animation: floatUp 6s ease-in-out infinite;
+      }
+
+      .heart:before,
+      .heart:after {
+        position: absolute;
+        content: "";
+        left: 25px;
+        top: 0;
+        width: 30px;
+        height: 50px;
+        background: #d00000;
+        border-radius: 50px 50px 0 0;
+        transform: rotate(-45deg);
+        transform-origin: 0 100%;
+      }
+
+      .heart:after {
+        left: 0;
+        transform: rotate(45deg);
+        transform-origin: 100% 100%;
+      }
+
+      .heart.a1 {
+        left: 20%;
+        animation-delay: 0s;
+      }
+      .heart.a2 {
+        left: 50%;
+        animation-delay: 2s;
+      }
+      .heart.a3 {
+        left: 80%;
+        animation-delay: 4s;
+      }
+      .heart.a4 {
+        left: 30%;
+        animation-delay: 1s;
+      }
+      .heart.a5 {
+        left: 70%;
+        animation-delay: 3s;
+      }
+
+      @keyframes floatUp {
+        0% {
+          bottom: 0;
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        100% {
+          bottom: 100vh;
+          opacity: 0;
+          transform: translateY(-100vh) scale(0.5);
+        }
+      }
+
+      /* New: Corner GIFs Styles - Updated for Embed Containers */
+      .corner-gifs {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 5;
+        pointer-events: none;
+      }
+
+      .corner-gif {
+        position: absolute;
+        width: 100px;
+        height: auto;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        overflow: hidden; /* Ensures embeds don't overflow */
+      }
+
+      /* Target Tenor Embed Iframes Inside Containers */
+      .corner-gif .tenor-gif-embed {
+        width: 100% !important;
+        height: 100% !important;
+        border-radius: 10px;
+      }
+
+      .top-left {
+        top: 20px;
+        left: 20px;
+      }
+      .top-right {
+        top: 20px;
+        right: 20px;
+      }
+      .bottom-left {
+        bottom: 20px;
+        left: 20px;
+      }
+      .bottom-right {
+        bottom: 20px;
+        right: 20px;
+      }
+
+      /* Media Queries for Mobile (max-width: 600px) */
+      @media (max-width: 600px) {
+        body {
+          min-height: 400vh; /* Even taller for mobile scrolling */
+        }
+
+        .collage-background {
+          gap: 10px; /* Smaller gap on mobile */
+          padding: 10px;
+          /* Animation remains the same for mobile consistency */
+          animation: slowScroll 40s linear infinite;
+        }
+
+        .collage-background img {
+          max-width: 300px; /* Smaller centered images on mobile */
+          border-radius: 6px;
+          box-shadow: 0 1px 5px rgba(0, 0, 0, 0.15);
+        }
+
+        .visible-face {
+          filter: grayscale(0%);
+        }
+
+        #blank-paper {
+          width: 95vw;
+          height: 50vh;
+          max-height: 300px;
+          font-size: 14px;
+          padding: 20px; /* Adjusted for mobile */
+          border: 2px solid #ddd;
+          box-shadow: 0 3px 15px rgba(0, 0, 0, 0.15);
+          line-height: 1.3; /* Slightly tighter for mobile */
+        }
+
+        .heart {
+          width: 30px;
+          height: 30px;
+          animation-duration: 5s;
+        }
+
+        .heart.a1 {
+          left: 10%;
+        }
+        .heart.a2 {
+          left: 30%;
+        }
+        .heart.a3 {
+          left: 60%;
+        }
+        .heart.a4 {
+          left: 80%;
+        }
+        .heart.a5 {
+          left: 45%;
+          animation-delay: 2.5s;
+        }
+
+        /* Mobile adjustments for corner GIFs */
+        .corner-gif {
+          width: 70px;
+        }
+        .top-left {
+          top: 10px;
+          left: 10px;
+        }
+        .top-right {
+          top: 10px;
+          right: 10px;
+        }
+        .bottom-left {
+          bottom: 10px;
+          left: 10px;
+        }
+        .bottom-right {
+          bottom: 10px;
+          right: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="collage-background">
+      <!-- Repeated Stacking of Images: Stacked 1 by 1 vertically; add more for longer scroll -->
+      <img src="images/photo1.jpg" alt="MY BABYY KATH" />
+      <img class="visible-face" src="images/photo2.jpg" alt="MY BABYY KATH" />
+      <img class="visible-face" src="images/photo3.jpg" alt="MY BABYY KATH" />
+      <img src="images/photo4.jpg" alt="MY BABYY KATH" />
+      <img class="visible-face" src="images/photo5.jpg" alt="MY BABYY KATH" />
+      <img src="images/photo1.jpg" alt="MY BABYY KATH" />
+      <img class="visible-face" src="images/photo2.jpg" alt="MY BABYY KATH" />
+      <img class="visible-face" src="images/photo3.jpg" alt="MY BABYY KATH" />
+      <img src="images/photo4.jpg" alt="MY BABYY KATH" />
+      <img class="visible-face" src="images/photo5.jpg" alt="MY BABYY KATH" />
+      <img src="images/photo1.jpg" alt="MY BABYY KATH" />
+      <img class="visible-face" src="images/photo2.jpg" alt="MY BABYY KATH" />
+      <img class="visible-face" src="images/photo3.jpg" alt="MY BABYY KATH" />
+      <img src="images/photo4.jpg" alt="MY BABYY KATH" />
+      <img class="visible-face" src="images/photo5.jpg" alt="MY BABYY KATH" />
+      <img src="images/photo1.jpg" alt="MY BABYY KATH" />
+      <img class="visible-face" src="images/photo2.jpg" alt="MY BABYY KATH" />
+      <img class="visible-face" src="images/photo3.jpg" alt="MY BABYY KATH" />
+      <img src="images/photo4.jpg" alt="MY BABYY KATH" />
+      <img class="visible-face" src="images/photo5.jpg" alt="MY BABYY KATH" />
+      <!-- Add more <img> tags here if you want even longer scrolling -->
+    </div>
+
+    <!-- Updated Blank Paper with Permanent Letter Content and Typewriter Setup -->
+    <div id="blank-paper">
+      <div id="typewriter-container">
+        <span id="typewriter-text"></span>
+      </div>
+    </div>
+
+    <!-- Updated: Corner GIFs Container with Tenor Embeds -->
+    <div class="corner-gifs">
+      <!-- Top-Left: Thank You Sticker -->
+      <div class="corner-gif top-left">
+        <div
+          class="tenor-gif-embed"
+          data-postid="26096955"
+          data-share-method="host"
+          data-aspect-ratio="1"
+          data-width="100%"
+        >
+          <a href="https://tenor.com/view/thank-you-so-cute-gif-26096955"
+            >Thank You Sticker</a
+          >from
+          <a href="https://tenor.com/search/thank-stickers">Thank Stickers</a>
+        </div>
+      </div>
+
+      <!-- Top-Right: Mochi Cat Chibi Cat Sticker -->
+      <div class="corner-gif top-right">
+        <div
+          class="tenor-gif-embed"
+          data-postid="23262694"
+          data-share-method="host"
+          data-aspect-ratio="1.00946"
+          data-width="100%"
+        >
+          <a
+            href="https://tenor.com/view/mochi-cat-chibi-cat-white-cat-mushy-cat-gif-23262694"
+            >Mochi Cat Chibi Cat Sticker</a
+          >from
+          <a href="https://tenor.com/search/mochi+cat-stickers"
+            >Mochi Cat Stickers</a
+          >
+        </div>
+      </div>
+
+      <!-- Bottom-Left: Kiss Lip Kiss Sticker -->
+      <div class="corner-gif bottom-left">
+        <div
+          class="tenor-gif-embed"
+          data-postid="9171484679364700607"
+          data-share-method="host"
+          data-aspect-ratio="1"
+          data-width="100%"
+        >
+          <a
+            href="https://tenor.com/view/kiss-lip-kiss-good-night-kiss-good-night-sweet-dreams-gif-9171484679364700607"
+            >Kiss Lip Kiss Sticker</a
+          >from
+          <a href="https://tenor.com/search/kiss-stickers">Kiss Stickers</a>
+        </div>
+      </div>
+
+      <!-- Bottom-Right: Cute Sticker -->
+      <div class="corner-gif bottom-right">
+        <div
+          class="tenor-gif-embed"
+          data-postid="5432280503785314417"
+          data-share-method="host"
+          data-aspect-ratio="1.1828"
+          data-width="100%"
+        >
+          <a href="https://tenor.com/view/cute-gif-5432280503785314417"
+            >Cute Sticker</a
+          >from
+          <a href="https://tenor.com/search/cute-stickers">Cute Stickers</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hearts">
+      <div class="heart a1"></div>
+      <div class="heart a2"></div>
+      <div class="heart a3"></div>
+      <div class="heart a4"></div>
+      <div class="heart a5"></div>
+    </div>
+
+    <!-- Audio Element: Replace src with your audio file path (e.g., "path/to/your-audio.mp3") -->
+    <audio
+      id="background-audio"
+      src="your-audio.mp3"
+      autoplay
+      loop
+      preload="auto"
+    >
+      Your browser does not support the audio element.
+    </audio>
+
+    <!-- Tenor Embed Script - Loaded Once for All Embeds -->
+    <script
+      type="text/javascript"
+      async
+      src="https://tenor.com/embed.js"
+    ></script>
+
+    <!-- Typewriter and Audio JavaScript -->
+    <script>
+      // Full letter message (unchanged)
+      const fullText = `Dear BABYY KITKAT,
+
+HAPPY 4th MONTHSARY TO US, GANDA!
+
+    Wow, our fourth month is a huge milestone, and next will be five! I genuinely hope and pray that we last longer, hanggang dulo (until the end). Being with you makes me so happy.
+
+    I want to take a moment to thank you, not just for being my partner, but for your patience and willingness to stay and help us fix our problems and misunderstandings together. Let's keep working on our communication and face every challenge with a smile. Our relationship is worth fighting for, and I am excited for us to grow even better together.
+
+    Don't ever think I'll get tired of you, because that will NEVER happen. Mahal na mahal na mahal kita, and you mean the world to me. ILOVEYOUSOMUCH BABYY KO!
+
+Happy 4th Monthsary again to us!
+
+    Yours always,
+    [bf, jah<3].`;
+
+      // Typewriter function (unchanged)
+      function typeWriter() {
+        const textElement = document.getElementById("typewriter-text");
+        const container = document.getElementById("blank-paper");
+        let i = 0;
+        let isDeleting = false;
+        let currentLength = 0;
+
+        function type() {
+          const currentText = fullText.substring(0, currentLength);
+          textElement.innerHTML = currentText + (i % 2 === 0 ? "|" : "");
+
+          if (!isDeleting && currentLength < fullText.length) {
+            currentLength++;
+            i++;
+            setTimeout(type, 50);
+          } else if (isDeleting && currentLength > 0) {
+            currentLength--;
+            i--;
+            setTimeout(type, 30);
+          } else if (!isDeleting && currentLength === fullText.length) {
+            container.classList.add("typing-complete");
+            textElement.innerHTML = fullText;
+            return;
+          }
+        }
+
+        type();
+      }
+
+      // Audio Configuration
+      const startTime = 183; // Adjust if needed (in seconds)
+
+      // Improved Audio Setup Function
+      function setupAudio() {
+        const audio = document.getElementById("background-audio");
+        if (!audio) {
+          console.error("Audio element not found!");
+          return;
+        }
+
+        audio.volume = 0.5;
+        audio.currentTime = startTime;
+
+        // Try to play; handle autoplay blocks
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              console.log("Audio started successfully");
+              audio.muted = false; // Unmute if playback succeeds
+            })
+            .catch((error) => {
+              console.log("Autoplay prevented:", error);
+              audio.muted = true; // Keep muted if blocked
+              // Optional: Prompt user to click to unmute (add a button for interaction)
+            });
+        }
+
+        // Listen for user interaction to enable audio (browser policy)
+        document.addEventListener(
+          "click",
+          function enableAudio() {
+            audio.muted = false;
+            audio.play().catch(console.error);
+            document.removeEventListener("click", enableAudio); // One-time enable
+          },
+          { once: true }
+        );
+      }
+
+      // Start on page load
+      document.addEventListener("DOMContentLoaded", function () {
+        typeWriter();
+        setupAudio();
+      });
+    </script>
+  </body>
+</html>
